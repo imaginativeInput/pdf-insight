@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { AppError, type ErrorCode } from '../../src/lib/errors.ts';
 import { analyze } from './analyze.ts';
+import { clientKey } from './clientKey.ts';
 import { corsHeaders, isAllowedOrigin } from './cors.ts';
 import { callModel } from './model.ts';
 
@@ -47,13 +48,14 @@ export default {
 } satisfies ExportedHandler<Env>;
 
 async function readText(request: Request, env: Env): Promise<string> {
-  const ip = request.headers.get('CF-Connecting-IP') ?? 'unknown';
-  const { success } = await env.RATE_LIMITER.limit({ key: ip });
+  const key = clientKey(request.headers.get('CF-Connecting-IP') ?? 'unknown');
+  const { success } = await env.RATE_LIMITER.limit({ key });
   if (!success) throw new AppError('too_many_requests');
 
-  if (Number(request.headers.get('Content-Length')) > MAX_BODY_BYTES) {
-    throw new AppError('too_long');
-  }
+  // Browsers always declare the size. Without it we would have to read everything to find out.
+  const size = Number(request.headers.get('Content-Length') ?? Infinity);
+  if (!(size <= MAX_BODY_BYTES)) throw new AppError('too_long');
+
   const body = requestBody.safeParse(await request.json().catch(() => null));
   if (!body.success) throw new AppError('bad_request');
   if (body.data.text.length > MAX_TEXT_CHARS) throw new AppError('too_long');

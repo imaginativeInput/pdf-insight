@@ -29,9 +29,8 @@ export async function findHiddenText(
     Math.ceil(viewport.width),
     Math.ceil(viewport.height),
   );
-  // The default "display" mode draws what a reader sees on screen, without print-only layers.
-  // Notes and form fields (annotations) are left out, because they are not part of the text.
-  await page.render({ canvas, canvasContext: context, viewport, annotationMode: 0 }).promise;
+  // The defaults draw what a reader sees on screen: notes included, print-only layers left out.
+  await page.render({ canvas, canvasContext: context, viewport }).promise;
   const image = context.getImageData(0, 0, canvas.width, canvas.height);
 
   const hidden = new Set<TextItem>();
