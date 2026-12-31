@@ -6,6 +6,7 @@
   --ink: #0e051e;
   --soft: #574f66;
   --line: #0e051e;
+  --rule: #d9d3c7;
   --accent: #e3315d;
   --accent-2: #ec6640;
   --accent-text: #b51d45;
@@ -23,6 +24,7 @@
     --ink: #e3e3e5;
     --soft: #a9b4c0;
     --line: #6f8296;
+    --rule: #35526a;
     --accent: #ff7a8c;
     --accent-2: #e8a08a;
     --accent-text: #ff7a8c;
@@ -44,13 +46,45 @@ body {
   line-height: 1.5;
 }
 
+h1,
+h2,
+p,
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
 :focus-visible {
   outline: 3px solid var(--accent-text);
   outline-offset: 3px;
 }
 
+/* Headings get focus from code, so screen readers start there. They are not controls. */
+h1:focus,
+h2:focus {
+  outline: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Page frame */
 .page {
-  max-width: 72rem;
+  max-width: 76rem;
   margin: 0 auto;
   padding: 0 1rem 3rem;
 }
@@ -70,8 +104,21 @@ body {
   text-transform: uppercase;
 }
 
-h1 {
-  margin: 2rem 0 1.5rem;
+.stripes {
+  width: 5rem;
+  height: 1rem;
+  background: linear-gradient(
+    90deg,
+    var(--ink) 25%,
+    var(--accent) 25% 50%,
+    var(--accent-2) 50% 75%,
+    var(--soft) 75%
+  );
+  transform: skewX(-24deg);
+}
+
+.hero {
+  margin-top: 2rem;
   font-size: clamp(2.3rem, 9vw, 6.2rem);
   font-weight: 880;
   font-stretch: 122%;
@@ -80,27 +127,66 @@ h1 {
   text-transform: uppercase;
 }
 
+.lead {
+  max-width: 44rem;
+  margin: 1rem 0 1.5rem;
+  font-size: clamp(1.05rem, 2.2vw, 1.35rem);
+}
+
 .label {
   font-family: var(--mono);
   font-size: 0.75rem;
+  font-weight: 400;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--soft);
 }
 
-/* Drop zone: framed panel with crosshair corners and a moon with its ring */
-.dropzone {
+/* Buttons */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.button {
+  min-height: 2.75rem;
+  padding: 0.5rem 1.1rem;
+  border: 2px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 750;
+  font-stretch: 110%;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.button--main {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.button:hover {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--ground);
+}
+
+/* Framed panel with crosshair corners: drop zone and progress */
+.panel {
   position: relative;
   display: grid;
   justify-items: center;
   gap: 0.6rem;
-  padding: 2.5rem 1.25rem 1.75rem;
+  padding: 2.75rem 1.25rem 1.9rem;
   background: var(--panel);
   border: 2px solid var(--line);
   text-align: center;
 }
 
-.dropzone::before {
+.panel::before {
   /* Four crosshair marks, one per corner */
   --mark: linear-gradient(var(--accent-text), var(--accent-text));
   content: '';
@@ -116,6 +202,53 @@ h1 {
     var(--mark) 100% 100% / 14px 2px,
     var(--mark) 100% 100% / 2px 14px;
   background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+.panel__title {
+  font-size: clamp(1.5rem, 5vw, 2.25rem);
+  font-weight: 850;
+  font-stretch: 118%;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.panel__file {
+  max-width: 100%;
+  margin-bottom: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.moon {
+  position: relative;
+  width: clamp(7rem, 24vw, 11rem);
+  aspect-ratio: 1;
+  margin-bottom: 0.75rem;
+  border-radius: 50%;
+  background: linear-gradient(var(--moon) 62%, var(--moon-shade) 62%);
+  outline: 2px solid var(--moon);
+  outline-offset: 9px;
+  transition: outline-offset 200ms ease-out;
+}
+
+/* Reading: the moon fills up page by page. */
+.moon[data-mode='fill'] {
+  background: linear-gradient(to top, var(--moon) calc(var(--share) * 100%), var(--rule) 0);
+}
+
+/* Waiting for the AI: progress is unknown, so a satellite circles the moon. */
+.moon[data-mode='orbit']::after {
+  content: '';
+  position: absolute;
+  inset: -18px;
+  background: radial-gradient(circle at 50% 8px, var(--accent-2) 7px, transparent 7.5px);
+  animation: orbit 2.4s linear infinite;
+}
+
+@keyframes orbit {
+  to {
+    transform: rotate(1turn);
+  }
 }
 
 .dropzone input {
@@ -142,28 +275,9 @@ h1 {
   border-style: dashed;
 }
 
-.dropzone__moon {
-  width: clamp(7rem, 24vw, 11rem);
-  aspect-ratio: 1;
-  margin-bottom: 0.75rem;
-  border-radius: 50%;
-  background: linear-gradient(var(--moon) 62%, var(--moon-shade) 62%);
-  outline: 2px solid var(--moon);
-  outline-offset: 9px;
-  transition: outline-offset 200ms ease-out;
-}
-
-.dropzone:hover .dropzone__moon,
-.dropzone[data-over] .dropzone__moon {
+.dropzone:hover .moon,
+.dropzone[data-over] .moon {
   outline-offset: 14px;
-}
-
-.dropzone__label {
-  font-size: clamp(1.5rem, 5vw, 2.25rem);
-  font-weight: 850;
-  font-stretch: 118%;
-  line-height: 1.1;
-  text-transform: uppercase;
 }
 
 .dropzone__privacy {
@@ -172,14 +286,269 @@ h1 {
   color: var(--soft);
 }
 
+/* Error */
 .alert {
   display: grid;
-  gap: 0.15rem;
-  margin-top: 1rem;
-  padding: 0.9rem 1rem;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  padding: 1rem;
   border: 2px solid var(--line);
   border-left: 10px solid var(--accent);
   background: var(--panel);
+}
+
+.alert__title {
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.alert__title .label {
+  display: block;
+  margin-bottom: 0.2rem;
+}
+
+/* Result */
+.results__head {
+  display: grid;
+  gap: 0.9rem;
+  padding: 1.5rem 0 1.75rem;
+}
+
+.results__file {
+  overflow-wrap: anywhere;
+}
+
+.results__title {
+  font-size: clamp(1.5rem, 3.6vw, 2.6rem);
+  font-weight: 880;
+  font-stretch: 116%;
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.notices {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 1.25rem;
+}
+
+.notices li {
+  padding-left: 0.75rem;
+  border-left: 6px solid var(--accent-2);
+}
+
+.tabs {
+  display: flex;
+}
+
+.tabs button {
+  min-height: 2.75rem;
+  padding: 0.4rem 1.25rem;
+  border: 2px solid var(--line);
+  border-bottom: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.tabs button + button {
+  border-left: 0;
+}
+
+.tabs button[aria-selected='true'] {
+  background: var(--ink);
+  color: var(--ground);
+}
+
+/* A hard grid: the lines are the background showing through 2px gaps. */
+.report {
+  display: grid;
+  gap: 2px;
+  background: var(--line);
+  border: 2px solid var(--line);
+}
+
+.card {
+  min-width: 0;
+  padding: 1rem 1rem 1.35rem;
+  background: var(--panel);
+}
+
+.card > .label {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.85rem;
+  color: var(--accent-text);
+}
+
+.card__count {
+  color: var(--soft);
+}
+
+.missing {
+  color: var(--soft);
+}
+
+.summary {
+  max-width: 42rem;
+  font-size: clamp(1.1rem, 1.8vw, 1.3rem);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.points {
+  counter-reset: point;
+}
+
+.points li {
+  counter-increment: point;
+  display: grid;
+  grid-template-columns: 2.1rem 1fr;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--rule);
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.points li:first-child,
+.ledger li:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.points li::before {
+  content: counter(point, decimal-leading-zero);
+  font-family: var(--mono);
+  font-weight: 400;
+  color: var(--soft);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9rem 1.25rem;
+}
+
+.facts > :first-child {
+  grid-column: 1 / -1;
+}
+
+.facts dd {
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.ledger li {
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+.ledger strong {
+  display: block;
+  font-size: 1.05rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.ledger span {
+  color: var(--soft);
+  overflow-wrap: anywhere;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.tag {
+  padding: 0.2rem 0.6rem;
+  border: 1.5px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.tag--type {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* JSON tab */
+.json {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+  padding: 1rem;
+  border: 2px solid var(--line);
+  background: var(--panel);
+}
+
+.json pre {
+  width: 100%;
+  max-height: 70vh;
+  margin: 0;
+  overflow: auto;
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+}
+
+@media (min-width: 40rem) {
+  /* Amounts and dates line up in two columns shared by all rows. */
+  .ledger {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+  }
+
+  .ledger li {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    gap: 1.25rem;
+    align-items: baseline;
+  }
+}
+
+@media (min-width: 60rem) {
+  .report {
+    grid-template-columns: repeat(12, 1fr);
+  }
+
+  .card {
+    padding: 1.35rem 1.5rem 1.6rem;
+  }
+
+  .card--half {
+    grid-column: span 6;
+  }
+
+  .card--main {
+    grid-column: span 7;
+  }
+
+  .card--side {
+    grid-column: span 5;
+  }
+
+  .card--wide {
+    grid-column: 1 / -1;
+  }
+
+  .facts {
+    grid-template-columns: 2.4fr repeat(4, 1fr);
+  }
+
+  .facts > :first-child {
+    grid-column: auto;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
