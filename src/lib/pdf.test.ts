@@ -1,7 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { describe, expect, it } from 'vitest';
-import { PAGE_BREAK, readPages, toAppError } from './pdf.ts';
+import { PAGE_BREAK } from './limits.ts';
+import { readPages, toAppError } from './pdf.ts';
 
 /** Same reading code as in the browser, on files from fixtures/ (all data invented). */
 async function read(name: string) {
