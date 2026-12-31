@@ -20,3 +20,6 @@ worker/worker-configuration.d.ts
 *.log
 *.local
 .playwright-mcp/
+
+# Copied from pdfjs-dist before dev and build
+public/pdfjs/

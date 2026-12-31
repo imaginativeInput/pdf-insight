@@ -1,27 +1,190 @@
+/* Themes: light follows warm printed paper, dark follows a night sky. Contrast checked for WCAG AA. */
 :root {
   color-scheme: light dark;
   --ground: #f4f1ea;
+  --panel: #fffdf8;
   --ink: #0e051e;
+  --soft: #574f66;
+  --line: #0e051e;
+  --accent: #e3315d;
+  --accent-2: #ec6640;
+  --accent-text: #b51d45;
+  --on-accent: #0e051e;
+  --moon: #e3315d;
+  --moon-shade: #ec6640;
+  --mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+  --sans: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     --ground: #1b222b;
+    --panel: #19364d;
     --ink: #e3e3e5;
+    --soft: #a9b4c0;
+    --line: #6f8296;
+    --accent: #ff7a8c;
+    --accent-2: #e8a08a;
+    --accent-text: #ff7a8c;
+    --on-accent: #1b222b;
+    --moon: #e3e3e5;
+    --moon-shade: #b9bec7;
   }
+}
+
+* {
+  box-sizing: border-box;
 }
 
 body {
   margin: 0;
   background: var(--ground);
   color: var(--ink);
-  font-family: 'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif;
+  font-family: var(--sans);
   line-height: 1.5;
 }
 
-main {
-  box-sizing: border-box;
-  max-width: 60rem;
+:focus-visible {
+  outline: 3px solid var(--accent-text);
+  outline-offset: 3px;
+}
+
+.page {
+  max-width: 72rem;
   margin: 0 auto;
-  padding: 2rem 1rem;
+  padding: 0 1rem 3rem;
+}
+
+.masthead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem 0;
+  border-bottom: 2px solid var(--line);
+}
+
+.masthead__name {
+  font-weight: 850;
+  font-stretch: 118%;
+  text-transform: uppercase;
+}
+
+h1 {
+  margin: 2rem 0 1.5rem;
+  font-size: clamp(2.3rem, 9vw, 6.2rem);
+  font-weight: 880;
+  font-stretch: 122%;
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+}
+
+.label {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+
+/* Drop zone: framed panel with crosshair corners and a moon with its ring */
+.dropzone {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  padding: 2.5rem 1.25rem 1.75rem;
+  background: var(--panel);
+  border: 2px solid var(--line);
+  text-align: center;
+}
+
+.dropzone::before {
+  /* Four crosshair marks, one per corner */
+  --mark: linear-gradient(var(--accent-text), var(--accent-text));
+  content: '';
+  position: absolute;
+  inset: 0.75rem;
+  background:
+    var(--mark) 0 0 / 14px 2px,
+    var(--mark) 0 0 / 2px 14px,
+    var(--mark) 100% 0 / 14px 2px,
+    var(--mark) 100% 0 / 2px 14px,
+    var(--mark) 0 100% / 14px 2px,
+    var(--mark) 0 100% / 2px 14px,
+    var(--mark) 100% 100% / 14px 2px,
+    var(--mark) 100% 100% / 2px 14px;
+  background-repeat: no-repeat;
+}
+
+.dropzone input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.dropzone:has(input:focus-visible) {
+  outline: 3px solid var(--accent-text);
+  outline-offset: 3px;
+}
+
+.dropzone:hover,
+.dropzone[data-over] {
+  border-color: var(--accent-text);
+}
+
+.dropzone[data-over] {
+  border-style: dashed;
+}
+
+.dropzone__moon {
+  width: clamp(7rem, 24vw, 11rem);
+  aspect-ratio: 1;
+  margin-bottom: 0.75rem;
+  border-radius: 50%;
+  background: linear-gradient(var(--moon) 62%, var(--moon-shade) 62%);
+  outline: 2px solid var(--moon);
+  outline-offset: 9px;
+  transition: outline-offset 200ms ease-out;
+}
+
+.dropzone:hover .dropzone__moon,
+.dropzone[data-over] .dropzone__moon {
+  outline-offset: 14px;
+}
+
+.dropzone__label {
+  font-size: clamp(1.5rem, 5vw, 2.25rem);
+  font-weight: 850;
+  font-stretch: 118%;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.dropzone__privacy {
+  max-width: 34rem;
+  font-size: 0.875rem;
+  color: var(--soft);
+}
+
+.alert {
+  display: grid;
+  gap: 0.15rem;
+  margin-top: 1rem;
+  padding: 0.9rem 1rem;
+  border: 2px solid var(--line);
+  border-left: 10px solid var(--accent);
+  background: var(--panel);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
 }
