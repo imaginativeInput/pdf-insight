@@ -25,7 +25,7 @@ export function Progress({ state, onCancel }: ProgressProps) {
         aria-hidden="true"
       />
       <h2 ref={headingRef} tabIndex={-1} className="panel__title">
-        {isReading ? 'Czytam dokument' : 'Wyciągam sedno'}
+        {isReading ? 'Czytam dokument…' : 'Wyciągam sedno…'}
       </h2>
       <p className="label">{detail}</p>
       <p className="panel__file">{state.fileName}</p>
