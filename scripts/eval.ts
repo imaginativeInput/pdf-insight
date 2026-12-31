@@ -28,6 +28,15 @@ const { env, dispose } = await getPlatformProxy<ModelEnv & Record<string, unknow
 });
 await mkdir('eval', { recursive: true });
 
+/** The local proxy cannot pass an AbortSignal on, so the time limit is enforced here. */
+const ai: ModelEnv['AI'] = {
+  run: (model, input, { signal }) =>
+    new Promise((resolve, reject) => {
+      signal?.addEventListener('abort', () => reject(signal.reason as Error));
+      env.AI.run(model, input, {}).then(resolve, reject);
+    }),
+};
+
 print('| Model | Dokument | Język | Zdania | Czas | Próby | Liczby spoza źródła | Kwoty | Daty |');
 print('| --- | --- | --- | --- | --- | --- | --- | --- | --- |');
 for (const model of process.argv.slice(2)) {
@@ -86,11 +95,12 @@ async function cachedRun(model: string, name: string, text: string): Promise<Run
   try {
     const response = await analyze(text, (request) => {
       calls++;
-      return callModel({ ...env, MODEL: model }, request);
+      return callModel({ ...env, AI: ai, MODEL: model }, request);
     });
     run.answer = response.answer;
   } catch (error) {
-    run.error = error instanceof Error ? error.message : String(error);
+    const { message, cause } = error as Error;
+    run.error = cause instanceof Error ? `${message}, ${cause.message.slice(0, 80)}` : message;
   }
   run.seconds = (performance.now() - started) / 1000;
   run.calls = calls;
