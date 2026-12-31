@@ -1,16 +1,16 @@
 import { z } from 'zod';
 import { API_ERROR_CODES, AppError } from '../lib/errors.ts';
-import { CHUNK_CHARS } from '../lib/limits.ts';
+import { SINGLE_CALL_CHARS } from '../lib/limits.ts';
 import { responseSchema, type AnalysisResponse } from '../lib/schema.ts';
 
 const API_URL = import.meta.env.VITE_API_URL ?? '';
 
 /**
- * The Worker gives up on its own after two attempts of 12 s, and a long document has two such
+ * The Worker gives up on its own after two attempts of 14 s, and a long document has two such
  * rounds. This limit only catches a dead connection.
  */
-const TIMEOUT_MS = 30_000;
-const LONG_TIMEOUT_MS = 55_000;
+const TIMEOUT_MS = 32_000;
+const LONG_TIMEOUT_MS = 62_000;
 
 const errorBody = z.object({ error: z.enum(API_ERROR_CODES) });
 
@@ -32,7 +32,7 @@ export async function requestAnalysis(
 }
 
 async function send(text: string, signal: AbortSignal): Promise<Response> {
-  const timeout = text.length > CHUNK_CHARS ? LONG_TIMEOUT_MS : TIMEOUT_MS;
+  const timeout = text.length > SINGLE_CALL_CHARS ? LONG_TIMEOUT_MS : TIMEOUT_MS;
   try {
     return await fetch(`${API_URL}/analyze`, {
       method: 'POST',

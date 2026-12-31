@@ -1,4 +1,4 @@
-import { CHUNK_CHARS, PAGE_BREAK } from '../../src/lib/limits.ts';
+import { MAX_PARTS, PAGE_BREAK, SINGLE_CALL_CHARS } from '../../src/lib/limits.ts';
 
 export interface Part {
   text: string;
@@ -7,13 +7,13 @@ export interface Part {
 }
 
 /** How far a cut may move back to find a page or line break. */
-const MAX_SHIFT = 5_000;
+const MAX_SHIFT = 2_500;
 /** Each part repeats a bit of the previous one, so a sentence on the border is read whole. */
 const OVERLAP = 400;
 
 /** Cuts a long text into equal parts at page breaks. A short text stays in one part. */
 export function splitDocument(text: string): Part[] {
-  const count = Math.ceil(text.length / CHUNK_CHARS);
+  const count = Math.min(MAX_PARTS, Math.ceil(text.length / SINGLE_CALL_CHARS));
   const cuts = [0];
   for (let i = 1; i < count; i++) {
     cuts.push(breakBefore(text, Math.floor((text.length * i) / count), [PAGE_BREAK, '\n']));

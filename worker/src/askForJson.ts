@@ -4,7 +4,7 @@ import type { ModelRequest } from './model.ts';
 import type { Message } from './prompt.ts';
 
 /** Two attempts must fit in the 30 seconds promised to the user. */
-const ATTEMPT_MS = 12_000;
+const ATTEMPT_MS = 14_000;
 
 export type AskModel = (request: ModelRequest) => Promise<string>;
 

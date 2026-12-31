@@ -3,11 +3,13 @@
 /** Separates pages in the extracted text. */
 export const PAGE_BREAK = '\f';
 
-/** Longest text for a single model call, about 16,000 tokens in Polish. Longer documents are split. */
-export const CHUNK_CHARS = 48_000;
-
 /**
- * Longest document: four parts, about 110 pages. All parts are read at the same time, and one
- * document stays at about a quarter of the daily free quota.
+ * Texts above this length are read in parts at the same time. The model writes about 100 tokens
+ * per second, so one call for a 12-page contract took 12 to 32 seconds.
  */
-export const MAX_TEXT_CHARS = 4 * CHUNK_CHARS;
+export const SINGLE_CALL_CHARS = 6_000;
+
+export const MAX_PARTS = 4;
+
+/** Longest document, about 110 pages. Keeps one document under a quarter of the daily free quota. */
+export const MAX_TEXT_CHARS = 192_000;

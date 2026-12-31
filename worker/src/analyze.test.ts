@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { AppError } from '../../src/lib/errors.ts';
-import { CHUNK_CHARS, PAGE_BREAK } from '../../src/lib/limits.ts';
+import { PAGE_BREAK, SINGLE_CALL_CHARS } from '../../src/lib/limits.ts';
 import { analyze } from './analyze.ts';
 import type { AskModel } from './askForJson.ts';
 
@@ -74,7 +74,7 @@ describe('analyze, short document', () => {
 describe('analyze, long document', () => {
   // Two pages, each too long to share one call with the other.
   const longText = ['first ', 'second ']
-    .map((word) => word.repeat(CHUNK_CHARS / 8))
+    .map((word) => word.repeat(SINGLE_CALL_CHARS / 8))
     .join(PAGE_BREAK);
   const profit = { value: 9000, currency: 'GBP', context: 'profit', quote: '£9,000' };
   const part = (...amounts: object[]) =>
