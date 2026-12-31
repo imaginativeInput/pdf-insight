@@ -2,7 +2,7 @@
 
 ## Narzędzia
 
-- Claude Code (model Claude Sonnet 5.6)
+- Claude Code (modele Claude Sonnet 5.6 i Claude Opus 5.6)
 - Wtyczki: typescript-lsp, context7, security-guidance
 - Skille: vite, vitest, vercel-react-best-practices, web-design-guidelines, frontend-design, nasapunk-design
 
@@ -25,3 +25,4 @@ Dopracowany:
 ## Gdzie AI się myliło i jak to poprawiono
 
 - Planowanie: Claude przyjął termin na podstawie dat plików (12:26 następnego dnia). Właściwy termin z maila to 03:59. Poprawione po mojej informacji, harmonogram przeliczony.
+- CORS: wdrożony Worker dopuszczał także localhost, a brief wymaga tylko domeny demo. Poprawione: localhost działa wyłącznie w trybie lokalnym.
