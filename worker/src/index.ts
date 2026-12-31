@@ -41,6 +41,8 @@ export default {
       return Response.json(answer, { headers });
     } catch (error) {
       const code = error instanceof AppError ? error.code : 'ai_unavailable';
+      // Visible in the Cloudflare log only. Never includes the document.
+      if (code === 'ai_unavailable') console.error(error);
       return Response.json({ error: code }, { status: HTTP_STATUS[code] ?? 500, headers });
     }
   },

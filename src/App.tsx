@@ -71,6 +71,7 @@ export default function App() {
                     }
                     onRemove={(id) => setHistory(removeFromHistory(id))}
                     onClear={() => {
+                      if (!window.confirm('Usunąć całą historię?')) return;
                       setHistory(clearHistory());
                       fileInputRef.current?.focus();
                     }}

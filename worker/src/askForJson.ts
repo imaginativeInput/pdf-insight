@@ -70,5 +70,5 @@ function parseJson(raw: string): unknown {
 function toAppError(error: unknown): AppError {
   if (error instanceof AppError) return error;
   const isTimeout = error instanceof Error && error.name === 'TimeoutError';
-  return new AppError(isTimeout ? 'timeout' : 'ai_unavailable');
+  return new AppError(isTimeout ? 'timeout' : 'ai_unavailable', undefined, error);
 }

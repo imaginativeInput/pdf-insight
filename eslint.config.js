@@ -15,7 +15,8 @@ export default defineConfig([
       parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
     },
     rules: {
-      'no-console': 'error',
+      // console.error in the Worker goes to the Cloudflare log.
+      'no-console': ['error', { allow: ['error'] }],
     },
   },
   {
