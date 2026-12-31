@@ -1,71 +1,40 @@
-import { z } from 'zod';
-import { AppError } from '../../src/lib/errors.ts';
-import { modelAnswerSchema, type ModelAnswer } from '../../src/lib/schema.ts';
-import type { ModelRequest } from './model.ts';
-import { buildMessages, type Message } from './prompt.ts';
+import {
+  modelAnswerSchema,
+  overviewSchema,
+  partSchema,
+  type AnalysisResponse,
+} from '../../src/lib/schema.ts';
+import { askForJson, type AskModel } from './askForJson.ts';
+import { mergeFacts } from './mergeFacts.ts';
+import { documentMessages, overviewMessages, partMessages } from './prompt.ts';
+import { splitDocument } from './splitDocument.ts';
 
-/** Two attempts must fit in the 30 seconds promised to the user. */
-const ATTEMPT_MS = 12_000;
+/** The title and the parties are usually at the top, so the last call sees it too. */
+const FIRST_LINES_CHARS = 1_500;
 
-const answerJsonSchema = z.toJSONSchema(modelAnswerSchema);
-
-export type AskModel = (request: ModelRequest) => Promise<string>;
-
-/** Asks the model once, and once more if the first answer is unusable. */
-export async function analyze(text: string, ask: AskModel): Promise<ModelAnswer> {
-  const messages = buildMessages(text);
-  const first = await attempt(messages, ask);
-  if (first.ok) return first.answer;
-
-  const second = await attempt([...messages, ...first.correction], ask);
-  if (second.ok) return second.answer;
-  throw second.error;
-}
-
-type Attempt =
-  { ok: true; answer: ModelAnswer } | { ok: false; error: AppError; correction: Message[] };
-
-async function attempt(messages: Message[], ask: AskModel): Promise<Attempt> {
-  let raw: string;
-  try {
-    raw = await ask({
-      messages,
-      schema: answerJsonSchema,
-      signal: AbortSignal.timeout(ATTEMPT_MS),
-    });
-  } catch (error) {
-    const known = toAppError(error);
-    // Asking again cannot help when the allowance is used up.
-    if (known.code === 'ai_limit') throw known;
-    return { ok: false, error: known, correction: [] };
+/** A short document needs one call. A long one is read in parts, merged in code, then described. */
+export async function analyze(text: string, ask: AskModel): Promise<AnalysisResponse> {
+  const parts = splitDocument(text);
+  if (parts.length <= 1) {
+    const answer = await askForJson(modelAnswerSchema, documentMessages(text), ask);
+    return { answer, skippedPages: [] };
   }
 
-  const parsed = modelAnswerSchema.safeParse(parseJson(raw));
-  if (parsed.success) return { ok: true, answer: parsed.data };
+  const results = await Promise.allSettled(
+    parts.map((part) => askForJson(partSchema, partMessages(part.text), ask)),
+  );
+  const answers = results.filter((result) => result.status === 'fulfilled');
+  const failures = results.filter((result) => result.status === 'rejected');
+  if (answers.length === 0) throw failures[0]?.reason;
+
+  const facts = mergeFacts(answers.map((result) => result.value));
+  const { entities, amounts, dates } = facts;
+  const firstLines = text.slice(0, FIRST_LINES_CHARS);
+  const overview = await askForJson(overviewSchema, overviewMessages(firstLines, facts), ask);
   return {
-    ok: false,
-    error: new AppError('invalid_answer'),
-    correction: [
-      { role: 'assistant', content: raw },
-      {
-        role: 'user',
-        content: `This answer was rejected:\n${z.prettifyError(parsed.error)}\nReturn the whole corrected JSON object.`,
-      },
-    ],
+    answer: { ...overview, entities, amounts, dates },
+    skippedPages: parts
+      .filter((_, index) => results[index]?.status === 'rejected')
+      .map(({ firstPage, lastPage }) => ({ first: firstPage, last: lastPage })),
   };
-}
-
-/** Some models wrap JSON in a code block, so only the part between the outer braces is read. */
-function parseJson(raw: string): unknown {
-  try {
-    return JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));
-  } catch {
-    return null;
-  }
-}
-
-function toAppError(error: unknown): AppError {
-  if (error instanceof AppError) return error;
-  const isTimeout = error instanceof Error && error.name === 'TimeoutError';
-  return new AppError(isTimeout ? 'timeout' : 'ai_unavailable');
 }

@@ -11,7 +11,7 @@ import { readPages } from '../src/lib/pdf.ts';
 import type { ModelAnswer } from '../src/lib/schema.ts';
 import { analyze } from '../worker/src/analyze.ts';
 import { callModel, type ModelEnv } from '../worker/src/model.ts';
-import { buildMessages } from '../worker/src/prompt.ts';
+import { documentMessages } from '../worker/src/prompt.ts';
 
 const DOCUMENTS = ['contract-pl', 'invoice-pl', 'offer-pl', 'report-en', 'letter-pl'];
 
@@ -68,7 +68,7 @@ async function readFixture(name: string) {
 }
 
 async function cachedRun(model: string, name: string, text: string): Promise<Run> {
-  const prompt = buildMessages('')[0]?.content ?? '';
+  const prompt = documentMessages('')[0]?.content ?? '';
   const key = createHash('sha256')
     .update(`${model}\n${prompt}\n${text}`)
     .digest('hex')
@@ -84,10 +84,11 @@ async function cachedRun(model: string, name: string, text: string): Promise<Run
   const started = performance.now();
   const run: Run = { answer: null, error: null, seconds: 0, calls: 0 };
   try {
-    run.answer = await analyze(text, (request) => {
+    const response = await analyze(text, (request) => {
       calls++;
       return callModel({ ...env, MODEL: model }, request);
     });
+    run.answer = response.answer;
   } catch (error) {
     run.error = error instanceof Error ? error.message : String(error);
   }

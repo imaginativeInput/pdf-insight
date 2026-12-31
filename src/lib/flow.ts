@@ -1,7 +1,7 @@
 import { toAnalysis } from './analysis.ts';
 import { AppError, type ErrorCode } from './errors.ts';
 import type { PdfText, ReadOptions } from './pdf.ts';
-import type { Analysis, ModelAnswer } from './schema.ts';
+import type { Analysis, AnalysisResponse } from './schema.ts';
 
 /** The screen is always in exactly one of these states. */
 export type State =
@@ -15,7 +15,7 @@ export type State =
 export interface Steps {
   pick: (files: readonly File[]) => Promise<File>;
   read: (file: File, options: ReadOptions) => Promise<PdfText>;
-  ask: (text: string, signal: AbortSignal) => Promise<ModelAnswer>;
+  ask: (text: string, signal: AbortSignal) => Promise<AnalysisResponse>;
 }
 
 type ReadDocument = PdfText & { fileName: string };
@@ -46,11 +46,11 @@ export function createFlow(steps: Steps, show: Show) {
   async function analyze(source: ReadDocument, signal: AbortSignal, showIfCurrent: Show) {
     showIfCurrent({ stage: 'analyzing', fileName: source.fileName });
     try {
-      const answer = await steps.ask(source.text, signal);
+      const { answer, skippedPages } = await steps.ask(source.text, signal);
       showIfCurrent({
         stage: 'done',
         analysis: toAnalysis(answer, source),
-        notices: noticesFor(source),
+        notices: noticesFor(source, skippedPages),
       });
     } catch (cause) {
       const error = toKnownError(cause);
@@ -102,8 +102,11 @@ function toKnownError(cause: unknown): AppError {
   return new AppError(navigator.onLine ? 'unexpected' : 'offline');
 }
 
-function noticesFor({ hiddenTextPages, pagesWithoutText }: PdfText): string[] {
-  const notices: string[] = [];
+function noticesFor(
+  { hiddenTextPages, pagesWithoutText }: PdfText,
+  skippedPages: AnalysisResponse['skippedPages'],
+): string[] {
+  const notices = skippedPages.map(({ first, last }) => `Pominięto strony ${first}–${last}`);
   if (hiddenTextPages.length > 0) {
     notices.push(`Pominięto ukryty tekst (str. ${hiddenTextPages.join(', ')})`);
   }

@@ -2,18 +2,21 @@ import { describe, expect, it, vi } from 'vitest';
 import { AppError, type ErrorCode } from './errors.ts';
 import { createFlow, type State, type Steps } from './flow.ts';
 import type { PdfText } from './pdf.ts';
-import type { ModelAnswer } from './schema.ts';
+import type { AnalysisResponse } from './schema.ts';
 
 const pdf: PdfText = { text: 'Umowa', pages: 2, hiddenTextPages: [], pagesWithoutText: [] };
 
-const answerTitled = (title: string): ModelAnswer => ({
-  document: { language: 'pl', type: 'umowa', title, date: null },
-  summary: ['Raz.', 'Dwa.', 'Trzy.'],
-  keyPoints: ['a', 'b', 'c'],
-  entities: { organizations: [], people: [] },
-  amounts: [],
-  dates: [],
-  keywords: [],
+const answerTitled = (title: string): AnalysisResponse => ({
+  answer: {
+    document: { language: 'pl', type: 'umowa', title, date: null },
+    summary: ['Raz.', 'Dwa.', 'Trzy.'],
+    keyPoints: ['a', 'b', 'c'],
+    entities: { organizations: [], people: [] },
+    amounts: [],
+    dates: [],
+    keywords: [],
+  },
+  skippedPages: [],
 });
 
 const fileNamed = (name: string) => [new File(['%PDF-'], name)];
@@ -68,6 +71,14 @@ describe('createFlow', () => {
     });
   });
 
+  it('never presents a partial result as complete', async () => {
+    const { flow, steps, states } = setup();
+    const partial = { ...answerTitled('Raport'), skippedPages: [{ first: 26, last: 50 }] };
+    steps.ask.mockResolvedValueOnce(partial);
+    await flow.open(fileNamed('raport.pdf'));
+    expect(states.at(-1)).toMatchObject({ notices: ['Pominięto strony 26–50'] });
+  });
+
   it.each<ErrorCode>(['not_pdf', 'too_large'])(
     'shows %s without reading the file',
     async (code) => {
@@ -117,7 +128,7 @@ describe('createFlow', () => {
 
   it('ignores a late answer after cancelling, and aborts the request', async () => {
     const { flow, steps, states, stages } = setup();
-    const late = Promise.withResolvers<ModelAnswer>();
+    const late = Promise.withResolvers<AnalysisResponse>();
     steps.ask.mockReturnValueOnce(late.promise);
     const running = flow.open(fileNamed('umowa.pdf'));
     await vi.waitFor(() => expect(stages()).toContain('analyzing'));
@@ -131,7 +142,7 @@ describe('createFlow', () => {
 
   it('ignores a late answer for the previous file', async () => {
     const { flow, steps, states, stages } = setup();
-    const late = Promise.withResolvers<ModelAnswer>();
+    const late = Promise.withResolvers<AnalysisResponse>();
     steps.ask.mockReturnValueOnce(late.promise);
     const first = flow.open(fileNamed('stara.pdf'));
     await vi.waitFor(() => expect(stages()).toContain('analyzing'));
