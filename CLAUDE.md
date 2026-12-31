@@ -24,4 +24,5 @@ Web app: upload a PDF, get a short summary and structured JSON data.
 
 - Vite `base` is `/pdf-insight/`.
 - The API address comes from `VITE_API_URL`.
+- The deployed Worker accepts the demo origin only. `npm run worker:dev` accepts localhost instead.
 - TypeScript stays on 6.0: typescript-eslint does not support 7 yet.

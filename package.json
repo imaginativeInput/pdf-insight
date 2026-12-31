@@ -13,7 +13,7 @@
     "typecheck": "npm run types:worker && tsc -b",
     "test": "vitest run",
     "types:worker": "wrangler types worker/worker-configuration.d.ts -c worker/wrangler.jsonc",
-    "worker:dev": "wrangler dev -c worker/wrangler.jsonc",
+    "worker:dev": "wrangler dev -c worker/wrangler.jsonc --var ALLOWED_ORIGINS:http://localhost:5173",
     "worker:deploy": "wrangler deploy -c worker/wrangler.jsonc"
   },
   "dependencies": {
