@@ -27,9 +27,9 @@ const OVERVIEW_FIELDS = `- document.language: ISO 639-1 code of the main languag
 
 /** Fields that can be collected from any part of a document. */
 const FACT_FIELDS = `- entities.organizations: companies and institutions. entities.people: full names, without titles or roles. Each once, in the basic form.
-- amounts: sums of money that matter, at most 30, each once. value is a plain number: 12 500,00 becomes 12500. currency is an ISO 4217 code: zł becomes PLN, £ becomes GBP. context says briefly what the sum is for, including net or gross and the period.
-- dates: full dates that matter, at most 30, as real calendar days YYYY-MM-DD. Skip dates without a day, month or year. context says briefly what happens on that day.
-- quote: in every amount and date, the shortest fragment copied exactly from the document that contains the number or date, at most 12 words. Never change or translate it.`;
+- amounts: the sums of money that matter most, at most 12, each once. value is a plain number: 12 500,00 becomes 12500. currency is an ISO 4217 code: zł becomes PLN, £ becomes GBP. context says in at most 8 words what the sum is for, including net or gross and the period.
+- dates: the full dates that matter most, at most 12, as real calendar days YYYY-MM-DD. Skip a date if its day, month or year is not written: never work it out from a weekday or another date. context says in at most 8 words what happens on that day.
+- quote: in every amount and date, the shortest fragment copied exactly from the document that contains the whole number or the whole date, at most 6 words. Never change or translate it.`;
 
 const WHOLE_DOCUMENT = `You read one document and return its facts as JSON that matches the given schema.
 
@@ -46,7 +46,7 @@ const ONE_PART = `You read one part of a longer document and return the facts of
 ${RULES}
 
 FIELDS
-- keyPoints: at most 7 short points that a summary of the whole document must not miss. An empty list is fine.
+- keyPoints: at most 5 short points that a summary of the whole document must not miss. If this part changes earlier terms, give the old and the new term. An empty list is fine.
 ${FACT_FIELDS}
 
 Return the JSON object only.`;

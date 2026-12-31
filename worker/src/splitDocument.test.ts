@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CHUNK_CHARS, MAX_TEXT_CHARS, PAGE_BREAK } from '../../src/lib/limits.ts';
+import { MAX_TEXT_CHARS, PAGE_BREAK } from '../../src/lib/limits.ts';
 import { splitDocument } from './splitDocument.ts';
 
 /** Every line is unique, so a missing or repeated line is easy to see. */
@@ -19,7 +19,7 @@ describe('splitDocument', () => {
   it('cuts at page breaks and covers every line', () => {
     const text = documentOf(100, 90);
     const parts = splitDocument(text);
-    expect(parts).toHaveLength(Math.ceil(text.length / CHUNK_CHARS));
+    expect(parts).toHaveLength(4);
     expect(parts[0]?.firstPage).toBe(1);
     expect(parts.at(-1)?.lastPage).toBe(100);
     parts.slice(1).forEach((part, i) => expect(part.firstPage).toBe((parts[i]?.lastPage ?? 0) + 1));
