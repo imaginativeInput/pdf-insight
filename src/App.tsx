@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { DropZone } from './components/DropZone.tsx';
-import { AppError, messageFor } from './lib/errors.ts';
+import { AppError } from './lib/errors.ts';
+import { messageFor } from './lib/messages.ts';
 import { pickPdf } from './lib/file.ts';
 import { extractText, type PdfText } from './lib/pdf.ts';
 

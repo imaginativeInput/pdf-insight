@@ -23,3 +23,6 @@ worker/worker-configuration.d.ts
 
 # Copied from pdfjs-dist before dev and build
 public/pdfjs/
+
+# Cached model answers from npm run eval
+eval/

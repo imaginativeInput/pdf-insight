@@ -1,26 +1,61 @@
+import { z } from 'zod';
+import { AppError, type ErrorCode } from '../../src/lib/errors.ts';
+import { analyze } from './analyze.ts';
 import { corsHeaders, isAllowedOrigin } from './cors.ts';
+import { callModel } from './model.ts';
+
+/** Longest text accepted, in characters. */
+const MAX_TEXT_CHARS = 60_000;
+/** The same limit for the raw request: a character takes up to 4 bytes. */
+const MAX_BODY_BYTES = MAX_TEXT_CHARS * 4;
+
+const requestBody = z.object({ text: z.string().trim().min(1) });
+
+const HTTP_STATUS: Partial<Record<ErrorCode, number>> = {
+  bad_request: 400,
+  too_long: 413,
+  too_many_requests: 429,
+  invalid_answer: 502,
+  ai_unavailable: 502,
+  ai_limit: 503,
+  timeout: 504,
+};
 
 export default {
-  fetch(request: Request, env: Env): Response {
+  async fetch(request, env) {
     const origin = request.headers.get('Origin');
-    const allowed = isAllowedOrigin(origin, env.ALLOWED_ORIGINS);
-
-    // A browser on another site must not be able to use this API.
-    if (origin !== null && !allowed) {
+    if (!isAllowedOrigin(origin, env.ALLOWED_ORIGINS)) {
       return new Response('Forbidden', { status: 403 });
     }
-
-    const headers = allowed ? corsHeaders(origin) : {};
-
-    if (request.method === 'OPTIONS') {
-      return new Response(null, { status: 204, headers });
-    }
+    const headers = corsHeaders(origin);
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
 
     const { pathname } = new URL(request.url);
-    if (request.method === 'GET' && pathname === '/health') {
-      return Response.json({ status: 'ok' }, { headers });
+    if (request.method !== 'POST' || pathname !== '/analyze') {
+      return Response.json({ error: 'not_found' }, { status: 404, headers });
     }
 
-    return Response.json({ error: 'not_found' }, { status: 404, headers });
+    try {
+      const text = await readText(request, env);
+      const answer = await analyze(text, (modelRequest) => callModel(env, modelRequest));
+      return Response.json(answer, { headers });
+    } catch (error) {
+      const code = error instanceof AppError ? error.code : 'ai_unavailable';
+      return Response.json({ error: code }, { status: HTTP_STATUS[code] ?? 500, headers });
+    }
   },
 } satisfies ExportedHandler<Env>;
+
+async function readText(request: Request, env: Env): Promise<string> {
+  const ip = request.headers.get('CF-Connecting-IP') ?? 'unknown';
+  const { success } = await env.RATE_LIMITER.limit({ key: ip });
+  if (!success) throw new AppError('too_many_requests');
+
+  if (Number(request.headers.get('Content-Length')) > MAX_BODY_BYTES) {
+    throw new AppError('too_long');
+  }
+  const body = requestBody.safeParse(await request.json().catch(() => null));
+  if (!body.success) throw new AppError('bad_request');
+  if (body.data.text.length > MAX_TEXT_CHARS) throw new AppError('too_long');
+  return body.data.text;
+}

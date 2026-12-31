@@ -12,11 +12,12 @@
     "format:check": "prettier --check .",
     "typecheck": "npm run types:worker && tsc -b",
     "test": "vitest run",
-    "types:worker": "wrangler types worker/worker-configuration.d.ts -c worker/wrangler.jsonc",
+    "types:worker": "wrangler types worker/worker-configuration.d.ts -c worker/wrangler.jsonc --strict-vars=false",
     "worker:dev": "wrangler dev -c worker/wrangler.jsonc --var ALLOWED_ORIGINS:http://localhost:5173",
     "worker:deploy": "wrangler deploy -c worker/wrangler.jsonc",
     "predev": "node scripts/copy-pdfjs-assets.mjs",
-    "prebuild": "node scripts/copy-pdfjs-assets.mjs"
+    "prebuild": "node scripts/copy-pdfjs-assets.mjs",
+    "eval": "node scripts/eval.ts"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^6.0.2",

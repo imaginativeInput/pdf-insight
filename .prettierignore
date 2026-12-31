@@ -4,5 +4,6 @@ package-lock.json
 worker/worker-configuration.d.ts
 .wrangler
 public/pdfjs
+eval
 # Prompts are quoted verbatim
 AI_LOG.md
