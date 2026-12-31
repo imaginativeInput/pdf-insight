@@ -1,13 +1,12 @@
 import { z } from 'zod';
 import { AppError, type ErrorCode } from '../../src/lib/errors.ts';
+import { MAX_TEXT_CHARS } from '../../src/lib/limits.ts';
 import { analyze } from './analyze.ts';
 import { clientKey } from './clientKey.ts';
 import { corsHeaders, isAllowedOrigin } from './cors.ts';
 import { callModel } from './model.ts';
 
-/** Longest text accepted, in characters. */
-const MAX_TEXT_CHARS = 60_000;
-/** The same limit for the raw request: a character takes up to 4 bytes. */
+/** The text limit for the raw request: a character takes up to 4 bytes. */
 const MAX_BODY_BYTES = MAX_TEXT_CHARS * 4;
 
 const requestBody = z.object({ text: z.string().trim().min(1) });

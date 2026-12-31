@@ -17,7 +17,7 @@ const MESSAGES: Record<ErrorCode, Message> = {
   offline: { title: 'Brak połączenia', hint: 'Sprawdź internet i spróbuj ponownie.' },
   unexpected: { title: 'Coś poszło nie tak', hint: 'Odśwież stronę i spróbuj ponownie.' },
   bad_request: { title: 'Nie udało się wysłać tekstu', hint: 'Odśwież stronę i spróbuj ponownie.' },
-  too_long: { title: 'Dokument za długi', hint: 'Podziel go na mniejsze części.' },
+  too_long: { title: 'Dokument za długi', hint: 'Limit to ok. 100 stron tekstu. Podziel plik.' },
   too_many_requests: { title: 'Za dużo zapytań', hint: 'Odczekaj minutę i spróbuj ponownie.' },
   ai_limit: { title: 'Limit AI wyczerpany', hint: 'Wróć po 00:00 UTC. Wtedy się odnawia.' },
   ai_unavailable: { title: 'AI nie odpowiada', hint: 'Spróbuj ponownie za chwilę.' },

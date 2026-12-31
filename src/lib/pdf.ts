@@ -1,10 +1,8 @@
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import type { TextItem } from 'pdfjs-dist/types/src/display/api';
 import { AppError } from './errors.ts';
+import { PAGE_BREAK } from './limits.ts';
 import { findHiddenText } from './visibility.ts';
-
-/** Separates pages in the extracted text. */
-export const PAGE_BREAK = '\f';
 
 /** Fewer characters per page than this means there is no usable text layer. */
 const MIN_CHARS_PER_PAGE = 20;
