@@ -1,32 +1,59 @@
-import { useEffect, useState } from 'react';
-import { isApiAvailable } from './api/health.ts';
+import { useState } from 'react';
+import { DropZone } from './components/DropZone.tsx';
+import { AppError, messageFor } from './lib/errors.ts';
+import { pickPdf } from './lib/file.ts';
+import { extractText, type PdfText } from './lib/pdf.ts';
 
-type ApiStatus = 'checking' | 'online' | 'offline';
-
-const STATUS_LABEL: Record<ApiStatus, string> = {
-  checking: 'Łączenie…',
-  online: 'API gotowe',
-  offline: 'API niedostępne',
-};
+type State =
+  | { stage: 'idle' }
+  | { stage: 'extracting'; page: number; pages: number }
+  | { stage: 'extracted'; result: PdfText }
+  | { stage: 'error'; error: AppError };
 
 export default function App() {
-  const [status, setStatus] = useState<ApiStatus>('checking');
+  const [state, setState] = useState<State>({ stage: 'idle' });
 
-  useEffect(() => {
-    const controller = new AbortController();
-    void isApiAvailable(controller.signal).then((available) => {
-      if (!controller.signal.aborted) {
-        setStatus(available ? 'online' : 'offline');
-      }
-    });
-    return () => controller.abort();
-  }, []);
+  async function handleFiles(files: File[]) {
+    try {
+      const file = await pickPdf(files);
+      setState({ stage: 'extracting', page: 0, pages: 0 });
+      const result = await extractText(file, {
+        onPage: (page, pages) => setState({ stage: 'extracting', page, pages }),
+      });
+      setState({ stage: 'extracted', result });
+    } catch (error) {
+      setState({
+        stage: 'error',
+        error: error instanceof AppError ? error : new AppError('damaged'),
+      });
+    }
+  }
 
   return (
-    <main>
-      <h1>PDF Insight</h1>
-      <p>Wrzuć PDF. Poznaj sedno.</p>
-      <p role="status">{STATUS_LABEL[status]}</p>
-    </main>
+    <div className="page">
+      <header className="masthead">
+        <span className="masthead__name">PDF Insight</span>
+        <span className="label">Dokument w pigułce</span>
+      </header>
+      <main>
+        <h1>
+          Wrzuć PDF.
+          <br />
+          Poznaj sedno.
+        </h1>
+        <DropZone onFiles={(files) => void handleFiles(files)} />
+        <div role="status">
+          {state.stage === 'extracting' && `Czytam stronę ${state.page} z ${state.pages}`}
+          {state.stage === 'extracted' &&
+            `Odczytano: ${state.result.pages} str., ${state.result.text.length} znaków`}
+        </div>
+        {state.stage === 'error' && (
+          <div role="alert" className="alert">
+            <strong>{messageFor(state.error).title}</strong>
+            <span>{messageFor(state.error).hint}</span>
+          </div>
+        )}
+      </main>
+    </div>
   );
 }

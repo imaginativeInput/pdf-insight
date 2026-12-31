@@ -3,5 +3,6 @@ node_modules
 package-lock.json
 worker/worker-configuration.d.ts
 .wrangler
+public/pdfjs
 # Prompts are quoted verbatim
 AI_LOG.md

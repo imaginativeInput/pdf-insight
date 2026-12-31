@@ -14,11 +14,16 @@
     "test": "vitest run",
     "types:worker": "wrangler types worker/worker-configuration.d.ts -c worker/wrangler.jsonc",
     "worker:dev": "wrangler dev -c worker/wrangler.jsonc --var ALLOWED_ORIGINS:http://localhost:5173",
-    "worker:deploy": "wrangler deploy -c worker/wrangler.jsonc"
+    "worker:deploy": "wrangler deploy -c worker/wrangler.jsonc",
+    "predev": "node scripts/copy-pdfjs-assets.mjs",
+    "prebuild": "node scripts/copy-pdfjs-assets.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/archivo": "^6.0.2",
+    "pdfjs-dist": "^6.5.438",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
