@@ -29,13 +29,14 @@ export async function findHiddenText(
     Math.ceil(viewport.width),
     Math.ceil(viewport.height),
   );
-  // "print" draws at full speed; the default mode waits for screen frames and stops in a hidden tab.
-  await page.render({ canvas, canvasContext: context, viewport, intent: 'print' }).promise;
+  // The default "display" mode draws what a reader sees on screen, without print-only layers.
+  // Notes and form fields (annotations) are left out, because they are not part of the text.
+  await page.render({ canvas, canvasContext: context, viewport, annotationMode: 0 }).promise;
   const image = context.getImageData(0, 0, canvas.width, canvas.height);
 
   const hidden = new Set<TextItem>();
   for (const item of items) {
-    if (item.str.trim() === '' || item.width === 0 || item.height === 0) continue;
+    if (item.str.trim() === '') continue;
     const corners = cornersOf(item).map(
       ([x, y]) => viewport.convertToViewportPoint(x, y) as [number, number],
     );
@@ -51,8 +52,11 @@ function cornersOf(item: TextItem): Point[] {
   const [a, b, c, d, x, y] = item.transform as [number, number, number, number, number, number];
   const along = Math.hypot(a, b) || 1;
   const up = Math.hypot(c, d) || 1;
-  const [wx, wy] = [(a / along) * item.width, (b / along) * item.width];
-  const [hx, hy] = [(c / up) * item.height, (d / up) * item.height];
+  // Some fonts report no width or height. Use the font size, so no text skips the check.
+  const width = item.width || up;
+  const height = item.height || up;
+  const [wx, wy] = [(a / along) * width, (b / along) * width];
+  const [hx, hy] = [(c / up) * height, (d / up) * height];
   return [
     [x, y],
     [x + wx, y + wy],
