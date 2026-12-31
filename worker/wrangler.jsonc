@@ -1,0 +1,12 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "pdf-insight-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  "vars": {
+    // Browser origins allowed to call the API (CORS), comma separated.
+    // Deployed: the demo site only. `npm run worker:dev` overrides this with localhost.
+    "ALLOWED_ORIGINS": "https://imaginativeinput.github.io",
+  },
+}

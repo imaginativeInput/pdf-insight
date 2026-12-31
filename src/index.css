@@ -1,0 +1,27 @@
+:root {
+  color-scheme: light dark;
+  --ground: #f4f1ea;
+  --ink: #0e051e;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #1b222b;
+    --ink: #e3e3e5;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: 'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif;
+  line-height: 1.5;
+}
+
+main {
+  box-sizing: border-box;
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}

@@ -1,0 +1,7 @@
+dist
+node_modules
+package-lock.json
+worker/worker-configuration.d.ts
+.wrangler
+# Prompts are quoted verbatim
+AI_LOG.md
