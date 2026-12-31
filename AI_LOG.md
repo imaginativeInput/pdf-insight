@@ -79,3 +79,5 @@ Każdy krok zaczyna się od mojego szkicu promptu. Claude go dopracowuje, ja zat
 - **Limit żądań.** Liczony był pełny adres IPv6, a jedna sieć domowa ma ich miliardy. Teraz liczy się cała sieć.
 - **Ukryty tekst.** Pierwsza wersja pomijała fragmenty bez podanego rozmiaru, czyli wpuszczała część ukrytego tekstu. Znalazł to ten sam przegląd, poprawione.
 - **pdf.js.** Prompt wskazywał nowoczesną wersję biblioteki. Wymaga funkcji, które mają tylko najnowsze przeglądarki, więc użyta jest wersja `legacy`.
+- **Zmyślona data.** W liście było tylko „w sobotę”, a model podał pełną datę. Cytat był prawdziwy, ale niczego nie dowodził. Teraz cytat musi zawierać dzień i rok, a przy kwocie jej cyfry.
+- **Czas.** Plan zakładał jedno zapytanie na dokument. Dla umowy na 12 stron trwało to od 12 do 32 s, więc tekst jest teraz czytany w częściach równolegle, a odpowiedzi są krótsze. Na darmowym modelu to wciąż za mało dla długich umów.

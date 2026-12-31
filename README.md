@@ -4,6 +4,8 @@ Wrzuć PDF. Poznaj sedno. Streszczenie i dane z dokumentu, gotowe do pobrania ja
 
 **Demo:** https://imaginativeinput.github.io/pdf-insight/
 
+![Wynik analizy przykładowej umowy](docs/screenshot.png)
+
 ## Co potrafi
 
 - Streszczenie w 3–5 zdaniach, najważniejsze punkty, kwoty, daty, osoby i organizacje
@@ -37,6 +39,18 @@ Model językowy
 
 Kod: `src/components` (widok), `src/lib` (logika, schemat), `src/api` (klient), `worker/` (API).
 
+## Wybór modelu
+
+Pięć dokumentów testowych z `fixtures/`, polecenie `npm run eval -- <model>`:
+
+| Model (Workers AI)        | Poprawne wyniki | Czas       | Zmyślone liczby |
+| ------------------------- | --------------- | ---------- | --------------- |
+| **Gemma 4 26B** (używany) | 5/5             | 2,7–23,6 s | brak            |
+| gpt-oss-120b              | 4/5             | 7,0–11,3 s | brak            |
+| Llama 3.3 70B             | 2/5             | 5,7–23,1 s | brak            |
+
+Brakujące wyniki to przekroczony czas. Dwa ostatnie modele mierzone przed ostatnią poprawką promptu. Szybkość darmowych modeli waha się od 46 do 171 tokenów na sekundę. Kod obsługuje też modele OpenAI: wystarczy zmienić `MODEL` i dodać klucz.
+
 ## Uruchomienie lokalne
 
 Wymagany Node 22.12+ i konto Cloudflare (`npx wrangler login`).
@@ -61,6 +75,8 @@ Kontrola jakości: `npm run lint`, `npm run typecheck`, `npm test`, `npm run bui
 
 ## Znane ograniczenia
 
+- Czas zależy od obciążenia darmowego modelu. Umowa na 12 stron zajęła od 32 do 50 s, a część stron bywa pominięta. Aplikacja zawsze mówi, które.
+- Skany nie są jeszcze czytane (OCR w planie). Strony bez tekstu są wymienione przy wyniku.
 - Dzienna pula AI jest wspólna dla wszystkich i odnawia się o 00:00 UTC.
 - Limit żądań (10 na minutę z jednego adresu) jest przybliżony, liczony osobno w każdym centrum danych.
 - Cytat potwierdza, że kwota jest w dokumencie. Nie gwarantuje, że opis jest trafny.
