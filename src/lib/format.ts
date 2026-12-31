@@ -16,6 +16,13 @@ export function formatDate(isoDate: string): string {
   );
 }
 
+/** Day and time in the time zone of the reader. */
+export function formatDateTime(isoDateTime: string): string {
+  return new Intl.DateTimeFormat('pl-PL', { dateStyle: 'medium', timeStyle: 'short' }).format(
+    new Date(isoDateTime),
+  );
+}
+
 export function formatLanguage(code: string): string {
   return new Intl.DisplayNames(['pl'], { type: 'language' }).of(code) ?? code;
 }
