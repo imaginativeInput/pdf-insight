@@ -6,7 +6,7 @@ Web app: upload a PDF, get a short summary and structured JSON data.
 
 - `src/components`, `src/lib`, `src/api`: React 19 + Vite SPA, deployed to GitHub Pages
 - `worker/`: Cloudflare Worker, the only place that talks to the LLM API
-- `shared/`: code used by both (data schema)
+- `src/lib/schema.ts`, `errors.ts`, `limits.ts`: used by both
 
 ## Commands
 
