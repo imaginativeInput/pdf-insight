@@ -21,6 +21,7 @@ export type ErrorCode =
   | 'damaged'
   | 'no_text'
   | 'offline'
+  | 'unexpected'
   | ApiErrorCode;
 
 /** The one error type used in the browser and in the Worker. */

@@ -15,9 +15,11 @@ export interface PdfText {
   pages: number;
   /** Pages where text invisible to the reader was left out. */
   hiddenTextPages: number[];
+  /** Pages with almost no characters, usually scans. */
+  pagesWithoutText: number[];
 }
 
-interface ReadOptions {
+export interface ReadOptions {
   signal?: AbortSignal;
   onPage?: (page: number, pages: number) => void;
 }
@@ -71,11 +73,16 @@ export async function readPages(
     page.cleanup();
   }
 
-  const text = pageTexts.join(PAGE_BREAK);
-  if (text.replace(/\s/g, '').length < MIN_CHARS_PER_PAGE * doc.numPages) {
-    throw new AppError('no_text');
-  }
-  return { text, pages: doc.numPages, hiddenTextPages };
+  const pagesWithoutText = pageTexts.flatMap((text, index) =>
+    text.replace(/\s/g, '').length < MIN_CHARS_PER_PAGE ? [index + 1] : [],
+  );
+  if (pagesWithoutText.length === doc.numPages) throw new AppError('no_text');
+  return {
+    text: pageTexts.join(PAGE_BREAK),
+    pages: doc.numPages,
+    hiddenTextPages,
+    pagesWithoutText,
+  };
 }
 
 /** Translates pdf.js exceptions, which are recognised by name, into our own. */

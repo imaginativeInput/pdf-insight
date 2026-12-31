@@ -1,11 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type RefObject } from 'react';
 
 interface DropZoneProps {
+  /** Lets other buttons open the same file picker. */
+  inputRef: RefObject<HTMLInputElement | null>;
   onFiles: (files: File[]) => void;
 }
 
 /** A real file input stretched over the whole zone, so click, keyboard and drop all work. */
-export function DropZone({ onFiles }: DropZoneProps) {
+export function DropZone({ inputRef, onFiles }: DropZoneProps) {
   const [isDragOver, setIsDragOver] = useState(false);
 
   useEffect(() => {
@@ -26,7 +28,7 @@ export function DropZone({ onFiles }: DropZoneProps) {
 
   return (
     <div
-      className="dropzone"
+      className="panel dropzone"
       data-over={isDragOver || undefined}
       onDragOver={() => setIsDragOver(true)}
       onDragLeave={() => setIsDragOver(false)}
@@ -37,6 +39,7 @@ export function DropZone({ onFiles }: DropZoneProps) {
       }}
     >
       <input
+        ref={inputRef}
         id="pdf-file"
         type="file"
         accept=".pdf,application/pdf"
@@ -47,8 +50,8 @@ export function DropZone({ onFiles }: DropZoneProps) {
           event.target.value = '';
         }}
       />
-      <span className="dropzone__moon" aria-hidden="true" />
-      <label htmlFor="pdf-file" className="dropzone__label">
+      <span className="moon" aria-hidden="true" />
+      <label htmlFor="pdf-file" className="panel__title">
         {isDragOver ? 'Puść plik' : 'Wrzuć PDF'}
       </label>
       <span id="pdf-file-limits" className="label">
