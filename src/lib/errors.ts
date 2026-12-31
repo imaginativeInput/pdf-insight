@@ -30,8 +30,8 @@ export class AppError extends Error {
   /** Extra fact for the message, such as the actual file size. */
   readonly detail?: string;
 
-  constructor(code: ErrorCode, detail?: string) {
-    super(code);
+  constructor(code: ErrorCode, detail?: string, cause?: unknown) {
+    super(code, { cause });
     this.name = 'AppError';
     this.code = code;
     this.detail = detail;

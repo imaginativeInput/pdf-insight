@@ -8,7 +8,7 @@ const MAX_OUTPUT_TOKENS = 6000;
 export interface ModelEnv {
   /** "@cf/..." runs on Workers AI, any other id is an OpenAI model. */
   MODEL: string;
-  AI: { run(model: string, input: object, options: object): Promise<unknown> };
+  AI: { run(model: string, input: object, options: { signal?: AbortSignal }): Promise<unknown> };
   /** Secret, set with `wrangler secret put`. Needed only for OpenAI models. */
   OPENAI_API_KEY?: string;
 }
